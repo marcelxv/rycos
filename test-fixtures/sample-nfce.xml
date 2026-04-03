@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">
+  <NFe>
+    <infNFe Id="NFe35260312345678000123650010000001234567890123" versao="4.00">
+      <ide>
+        <dhEmi>2026-03-18T18:42:00-03:00</dhEmi>
+      </ide>
+      <emit>
+        <CNPJ>12345678000123</CNPJ>
+        <xNome>Mercado Rycos Centro</xNome>
+      </emit>
+      <det nItem="1">
+        <prod>
+          <xProd>ARROZ TIPO 1 5KG</xProd>
+          <qCom>1.000</qCom>
+          <uCom>UN</uCom>
+          <vUnCom>32.90</vUnCom>
+          <vProd>32.90</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <xProd>CAFE TORRADO 500G</xProd>
+          <qCom>2.000</qCom>
+          <uCom>UN</uCom>
+          <vUnCom>18.40</vUnCom>
+          <vProd>36.80</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vNF>69.70</vNF>
+        </ICMSTot>
+      </total>
+      <Signature>fake-signature</Signature>
+    </infNFe>
+  </NFe>
+  <protNFe>
+    <infProt>
+      <chNFe>35260312345678000123650010000001234567890123</chNFe>
+    </infProt>
+  </protNFe>
+</nfeProc>

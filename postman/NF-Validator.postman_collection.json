@@ -1,0 +1,247 @@
+{
+	"info": {
+		"_postman_id": "prizeflow-collection",
+		"name": "PrizeFlow API",
+		"description": "Coleção para testar o fluxo completo de validação de notas fiscais.\n\nFluxo de teste:\n1. Criar Usuário\n2. Enviar validação (foto, QR code URL, ou XML)\n3. Consultar status — o campo extractedJson agora inclui decodedKey com state, issuerCnpj, documentModel, invoiceNumber, etc.\n\nMétodos de envio suportados:\n- Foto do cupom (JPG/PNG) — detecta QR Code automaticamente, fallback para OCR+LLM\n- URL do QR Code (texto) — consulta SEFAZ direto\n- XML da NF-e — parse + validação de assinatura",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Usuários",
+			"item": [
+				{
+					"name": "Criar Usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.environment.set(\"userId\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"teste-{{$timestamp}}@example.com\",\n    \"cpfCnpj\": \"12345678901\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "users"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Validações",
+			"item": [
+				{
+					"name": "Enviar Foto do Cupom (JPG/PNG)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.environment.set(\"lastValidationId\", jsonData.id);",
+									"    console.log('Validation criada: ' + jsonData.id);",
+									"    console.log('Aguarde processamento e consulte o status.');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "userId",
+									"value": "{{userId}}",
+									"type": "text"
+								},
+								{
+									"key": "inputType",
+									"value": "SCAN",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/validations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "validations"]
+						},
+						"description": "Selecione uma FOTO (JPG/PNG) de um cupom fiscal.\n\nO sistema:\n1. Tenta detectar QR Code na imagem (ZBar WASM)\n2. Se encontrar QR → consulta SEFAZ automaticamente\n3. Se não encontrar → usa OCR (Tesseract) + LLM (DeepSeek) como fallback\n4. Decodifica a chave de acesso (state, CNPJ, model, invoice number)\n\nO resultado aparece no endpoint Consultar Status."
+					},
+					"response": []
+				},
+				{
+					"name": "Enviar QR Code URL (texto)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.environment.set(\"lastValidationId\", jsonData.id);",
+									"    console.log('Validation criada: ' + jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": \"{{userId}}\",\n  \"inputType\": \"SCAN\",\n  \"qrContent\": \"https://www.nfce.fazenda.sp.gov.br/NFCeConsultaPublica/qrcode?p=35261201415416000133650010000123451234567890|2|1|1|...\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/validations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "validations"]
+						},
+						"description": "Cole a URL extraída do QR Code de uma NFC-e no campo qrContent.\n\nO sistema consulta a SEFAZ diretamente com essa URL e decodifica a chave de acesso de 44 dígitos.\n\nDica: escaneie o QR Code do cupom com o celular e copie a URL."
+					},
+					"response": []
+				},
+				{
+					"name": "Upload XML (NF-e)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.id) {",
+									"    pm.environment.set(\"lastValidationId\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "userId",
+									"value": "{{userId}}",
+									"type": "text"
+								},
+								{
+									"key": "inputType",
+									"value": "NFE_XML",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/validations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "validations"]
+						},
+						"description": "Selecione um arquivo XML de NF-e para validação.\n\nO sistema faz parse do XML, valida chave de acesso (mod-11), verifica assinatura e decodifica os campos da chave."
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/validations/{{lastValidationId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "validations", "{{lastValidationId}}"]
+						},
+						"description": "Consulta o resultado da validação.\n\nCampo extractedJson agora inclui:\n- accessKey: chave de 44 dígitos\n- issuerCnpjCpf, totalValue, issueDate\n- decodedKey: { state, stateCode, year, month, issuerCnpj, documentModel, documentModelCode, invoiceSeries, invoiceNumber }"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Saúde",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [""]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:4010",
+			"type": "string"
+		}
+	]
+}
