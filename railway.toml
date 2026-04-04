@@ -4,5 +4,6 @@ buildCommand = "npm run build"
 
 [deploy]
 startCommand = "npm run start"
+preDeployCommand = "npm run prisma:migrate:deploy"
 healthcheckPath = "/health"
 restartPolicyType = "on_failure"
