@@ -1,14 +1,14 @@
 -- CreateEnum
-CREATE TYPE "nf_validator"."ValidationInputType" AS ENUM ('NFE_XML', 'SCAN');
+CREATE TYPE "public"."ValidationInputType" AS ENUM ('NFE_XML', 'SCAN');
 
 -- CreateEnum
-CREATE TYPE "nf_validator"."ValidationStatus" AS ENUM ('QUEUED', 'PROCESSING', 'DONE', 'FAILED');
+CREATE TYPE "public"."ValidationStatus" AS ENUM ('QUEUED', 'PROCESSING', 'DONE', 'FAILED');
 
 -- CreateEnum
-CREATE TYPE "nf_validator"."ValidationVerdict" AS ENUM ('VALID', 'NOT_VALID', 'INCONCLUSIVE');
+CREATE TYPE "public"."ValidationVerdict" AS ENUM ('VALID', 'NOT_VALID', 'INCONCLUSIVE');
 
 -- CreateTable
-CREATE TABLE "nf_validator"."User" (
+CREATE TABLE "public"."User" (
     "id" UUID NOT NULL,
     "email" TEXT NOT NULL,
     "cpfCnpj" TEXT NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE "nf_validator"."User" (
 );
 
 -- CreateTable
-CREATE TABLE "nf_validator"."File" (
+CREATE TABLE "public"."File" (
     "id" UUID NOT NULL,
     "storageUri" TEXT NOT NULL,
     "mimeType" TEXT NOT NULL,
@@ -29,13 +29,13 @@ CREATE TABLE "nf_validator"."File" (
 );
 
 -- CreateTable
-CREATE TABLE "nf_validator"."Validation" (
+CREATE TABLE "public"."Validation" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
     "fileId" UUID NOT NULL,
-    "inputType" "nf_validator"."ValidationInputType" NOT NULL,
-    "status" "nf_validator"."ValidationStatus" NOT NULL,
-    "verdict" "nf_validator"."ValidationVerdict",
+    "inputType" "public"."ValidationInputType" NOT NULL,
+    "status" "public"."ValidationStatus" NOT NULL,
+    "verdict" "public"."ValidationVerdict",
     "extractedJson" JSONB,
     "reasonsJson" JSONB,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -45,16 +45,16 @@ CREATE TABLE "nf_validator"."Validation" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "User_email_key" ON "nf_validator"."User"("email");
+CREATE UNIQUE INDEX "User_email_key" ON "public"."User"("email");
 
 -- CreateIndex
-CREATE INDEX "Validation_userId_createdAt_idx" ON "nf_validator"."Validation"("userId", "createdAt");
+CREATE INDEX "Validation_userId_createdAt_idx" ON "public"."Validation"("userId", "createdAt");
 
 -- CreateIndex
-CREATE INDEX "Validation_status_createdAt_idx" ON "nf_validator"."Validation"("status", "createdAt");
+CREATE INDEX "Validation_status_createdAt_idx" ON "public"."Validation"("status", "createdAt");
 
 -- AddForeignKey
-ALTER TABLE "nf_validator"."Validation" ADD CONSTRAINT "Validation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "nf_validator"."User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "public"."Validation" ADD CONSTRAINT "Validation_userId_fkey" FOREIGN KEY ("userId") REFERENCES "public"."User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "nf_validator"."Validation" ADD CONSTRAINT "Validation_fileId_fkey" FOREIGN KEY ("fileId") REFERENCES "nf_validator"."File"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "public"."Validation" ADD CONSTRAINT "Validation_fileId_fkey" FOREIGN KEY ("fileId") REFERENCES "public"."File"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
