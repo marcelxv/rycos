@@ -55,6 +55,7 @@
   "scripts": {
     "build": "npm run prisma:generate && nest build",
     "start": "node dist/main-api",
+    "start:railway": "node dist/main-${APP_ROLE:-api}",
     "start:api": "node dist/main-api",
     "start:api:lan": "HOST=0.0.0.0 node dist/main-api",
     "start:worker": "node dist/main-worker",

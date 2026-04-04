@@ -3,7 +3,7 @@ builder = "nixpacks"
 buildCommand = "npm run build"
 
 [deploy]
-startCommand = "npm run start"
+startCommand = "npm run start:railway"
 preDeployCommand = "npm run prisma:migrate:deploy"
 healthcheckPath = "/health"
 restartPolicyType = "on_failure"

@@ -4,8 +4,8 @@ Este guia prepara o serviço para deploy no Railway usando Nixpacks.
 
 ## Serviços
 
-- **API**: usa `npm run start` (configurado no `railway.toml`).
-- **Worker**: crie um segundo serviço apontando para o mesmo repositório e sobrescreva o start command para `npm run start:worker`.
+- **API**: usa `npm run start:railway` (configurado no `railway.toml`).
+- **Worker**: use o mesmo repositório e defina `APP_ROLE=worker` nas variáveis do serviço.
 
 ## Variáveis de ambiente
 
@@ -16,6 +16,9 @@ Configure no Railway:
 - `UPLOAD_DIR` (ex.: `/data/uploads` se usar volume persistente)
 - `LLM_PROVIDER` e chaves conforme o provider
 - `NIXPACKS_NODE_VERSION=24` (se precisar forçar a versão do Node)
+- `APP_ROLE`:
+  - `api` (default, não precisa setar)
+  - `worker` (necessário no serviço de worker)
 
 `PORT` é definido automaticamente pelo Railway.
 
