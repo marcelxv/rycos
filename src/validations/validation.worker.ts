@@ -80,7 +80,12 @@ export class ValidationWorker implements OnModuleInit {
 
     try {
       if (validation.inputType === 'NFE_XML') {
-        await this.processNfeXml(validation.id, validation.file.storageUri, validation.user.cpfCnpj ?? '')
+        await this.processNfeXml(
+          validation.id,
+          validation.file.storageUri,
+          validation.user.cpfCnpj ?? '',
+          validation.file.contentBytes,
+        )
         return
       }
 
@@ -90,7 +95,12 @@ export class ValidationWorker implements OnModuleInit {
           await this.finish(validation.id, result)
           return
         }
-        await this.processScan(validation.id, validation.file.storageUri, validation.file.mimeType)
+        await this.processScan(
+          validation.id,
+          validation.file.storageUri,
+          validation.file.mimeType,
+          validation.file.contentBytes,
+        )
         return
       }
 
@@ -108,8 +118,13 @@ export class ValidationWorker implements OnModuleInit {
     }
   }
 
-  private async processNfeXml(validationId: string, storageUri: string, userCpfCnpj: string): Promise<void> {
-    const xml = await readFile(storageUri, 'utf8')
+  private async processNfeXml(
+    validationId: string,
+    storageUri: string,
+    userCpfCnpj: string,
+    contentBytes?: Buffer | null,
+  ): Promise<void> {
+    const xml = await this.readStorageText(storageUri, contentBytes)
     const reasons: ValidationReason[] = []
 
     let extracted: ExtractedFields
@@ -153,8 +168,9 @@ export class ValidationWorker implements OnModuleInit {
     validationId: string,
     storageUri: string,
     mimeType: string,
+    contentBytes?: Buffer | null,
   ): Promise<void> {
-    let buffer = await readFile(storageUri)
+    let buffer = await this.readStorageBuffer(storageUri, contentBytes)
 
     console.log(`[Worker] processScan ${validationId}: mimeType=${mimeType}, bufferSize=${buffer.length}`)
 
@@ -279,5 +295,19 @@ export class ValidationWorker implements OnModuleInit {
       errorMessage,
       extracted: {},
     })
+  }
+
+  private async readStorageBuffer(storageUri: string, contentBytes?: Buffer | null): Promise<Buffer> {
+    if (contentBytes && contentBytes.length > 0) {
+      return contentBytes
+    }
+    return await readFile(storageUri)
+  }
+
+  private async readStorageText(storageUri: string, contentBytes?: Buffer | null): Promise<string> {
+    if (contentBytes && contentBytes.length > 0) {
+      return contentBytes.toString('utf8')
+    }
+    return await readFile(storageUri, 'utf8')
   }
 }

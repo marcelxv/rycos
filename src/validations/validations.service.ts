@@ -84,7 +84,10 @@ export class ValidationsService {
           create: {
             id: fileId,
             storageUri,
+            originalName: request.file.originalName,
             mimeType,
+            sizeBytes: request.file.buffer.length,
+            contentBytes: request.file.buffer,
             sha256,
           },
         },

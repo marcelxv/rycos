@@ -104,6 +104,7 @@ model File {
   originalName String?
   mimeType   String
   sizeBytes  Int?
+  contentBytes Bytes?
   sha256     String
   createdAt  DateTime    @default(now())
   validations Validation[]

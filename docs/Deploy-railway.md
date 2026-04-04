@@ -32,6 +32,12 @@ npm run prisma:migrate:deploy
 
 Assim as migrações rodam a cada deploy antes de subir a aplicação.
 
+## Uploads e worker
+
+Para evitar erro de arquivo não encontrado em serviços separados (API/worker), o upload é armazenado também no banco (coluna `contentBytes`). Assim o worker lê direto do banco mesmo sem acesso ao filesystem da API.
+
+Se quiser persistência em disco, use volume e defina `UPLOAD_DIR` (ex.: `/data/uploads`) apenas para a API. O worker não depende desse diretório.
+
 ## Healthcheck
 
 O endpoint `GET /health` retorna `{ "status": "ok" }` e já está configurado como healthcheck no `railway.toml`.
