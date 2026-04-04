@@ -122,7 +122,7 @@ export class ValidationWorker implements OnModuleInit {
     validationId: string,
     storageUri: string,
     userCpfCnpj: string,
-    contentBytes?: Buffer | null,
+    contentBytes?: Uint8Array | null,
   ): Promise<void> {
     const xml = await this.readStorageText(storageUri, contentBytes)
     const reasons: ValidationReason[] = []
@@ -168,7 +168,7 @@ export class ValidationWorker implements OnModuleInit {
     validationId: string,
     storageUri: string,
     mimeType: string,
-    contentBytes?: Buffer | null,
+    contentBytes?: Uint8Array | null,
   ): Promise<void> {
     let buffer = await this.readStorageBuffer(storageUri, contentBytes)
 
@@ -297,16 +297,16 @@ export class ValidationWorker implements OnModuleInit {
     })
   }
 
-  private async readStorageBuffer(storageUri: string, contentBytes?: Buffer | null): Promise<Buffer> {
+  private async readStorageBuffer(storageUri: string, contentBytes?: Uint8Array | null): Promise<Buffer> {
     if (contentBytes && contentBytes.length > 0) {
-      return contentBytes
+      return Buffer.from(contentBytes)
     }
     return await readFile(storageUri)
   }
 
-  private async readStorageText(storageUri: string, contentBytes?: Buffer | null): Promise<string> {
+  private async readStorageText(storageUri: string, contentBytes?: Uint8Array | null): Promise<string> {
     if (contentBytes && contentBytes.length > 0) {
-      return contentBytes.toString('utf8')
+      return Buffer.from(contentBytes).toString('utf8')
     }
     return await readFile(storageUri, 'utf8')
   }
